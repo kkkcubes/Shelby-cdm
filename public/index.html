@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shelby Confidential Data Marketplace</title>
+</head>
+
+<body>
+
+<h1>Shelby Confidential Data Marketplace</h1>
+
+<h2>Upload Dataset</h2>
+
+<form id="uploadForm">
+<input type="file" name="dataset" required>
+<button type="submit">Upload</button>
+</form>
+
+<h2>Available Datasets</h2>
+
+<button onclick="loadDatasets()">Refresh</button>
+
+<ul id="datasets"></ul>
+
+<script>
+
+const API = "";
+
+document.getElementById("uploadForm").addEventListener("submit", async (e)=>{
+e.preventDefault();
+
+const formData = new FormData(e.target);
+
+await fetch(API + "/upload-dataset", {
+method:"POST",
+body: formData
+});
+
+alert("Dataset Uploaded");
+
+});
+
+async function loadDatasets(){
+
+const res = await fetch(API + "/datasets");
+const data = await res.json();
+
+const list = document.getElementById("datasets");
+list.innerHTML="";
+
+data.forEach(d=>{
+const li=document.createElement("li");
+
+li.innerHTML = `
+${d.name}
+<button onclick="run(${d.id})">Run AI Analysis</button>
+`;
+
+list.appendChild(li);
+
+});
+
+}
+
+async function run(id){
+
+const res = await fetch(API + "/run-analysis",{
+method:"POST",
+headers:{ "Content-Type":"application/json"},
+body: JSON.stringify({datasetId:id})
+});
+
+const result = await res.json();
+
+alert(JSON.stringify(result,null,2));
+
+}
+
+</script>
+
+</body>
+
+</html>
